@@ -25,6 +25,12 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Setujui lisensi dan pasang NDK
+        run: |
+          SM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null
+          "$SM" "ndk;29.0.13846066"
+
       - name: Build APK
         run: |
           chmod +x gradlew
