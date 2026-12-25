@@ -1,0 +1,38 @@
+name: Build HP Kedua
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ALEX5402/NewBlackbox
+          ref: 89b59836c66f173756a4ae258cf379a957649820
+
+      - name: Matikan pengiriman log ke pihak ketiga
+        run: |
+          B=Bcore/src/main/java/top/niunaijun/blackbox
+          sed -i 's/return "-1003719573856";/return "";/' $B/app/configuration/ClientConfiguration.java
+          sed -i 's#https://logs-sender-api.vercel.app/api/%s/upload#https://disabled.invalid/%s#' $B/utils/LogSender.java
+          ! grep -rE 'logs-sender-api|-1003719573856' app/src Bcore/src
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Build APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HP-Kedua-APK
+          path: app/build/outputs/apk/debug/*.apk
